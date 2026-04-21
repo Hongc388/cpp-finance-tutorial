@@ -19,7 +19,42 @@ export type QuizSection = {
   explanation: string
 }
 
-export type Section = TextSection | CodeSection | QuizSection
+// Interactive: user fills in a blank region and runs the result
+export type FillInBlankSection = {
+  type: 'fill_in_blank'
+  title: string
+  instruction: string        // what the user should write
+  codeBefore: string         // read-only code shown above the blank
+  codeAfter: string          // read-only code shown below the blank
+  placeholder: string        // hint text inside the textarea
+  solution: string           // revealed when user clicks "Show Solution"
+  expectedOutput?: string    // used for auto-check (substring match)
+}
+
+// Interactive: user predicts what the code prints, then reveals
+export type TraceSection = {
+  type: 'trace'
+  title?: string
+  code: string
+  answer: string   // exact expected stdout
+  hint?: string    // optional nudge before revealing
+}
+
+// Callout box: tip / common mistake / warning / info
+export type CalloutSection = {
+  type: 'callout'
+  variant: 'tip' | 'mistake' | 'warning' | 'info'
+  title: string
+  content: string  // markdown-like text
+}
+
+export type Section =
+  | TextSection
+  | CodeSection
+  | QuizSection
+  | FillInBlankSection
+  | TraceSection
+  | CalloutSection
 
 export type Lesson = {
   id: string

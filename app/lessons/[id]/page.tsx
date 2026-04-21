@@ -4,9 +4,8 @@ import { getLessonById, getAdjacentLessons, LESSON_META } from '@/data/lessons'
 import Sidebar from '@/components/Sidebar'
 import LessonContent from '@/components/LessonContent'
 import Link from 'next/link'
-import type { CodeSection } from '@/lib/types'
+import type { CodeSection, FillInBlankSection, TraceSection } from '@/lib/types'
 
-// Generate static params for all lessons at build time
 export function generateStaticParams() {
   return LESSON_META.map((l) => ({ id: l.id }))
 }
@@ -21,6 +20,23 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 }
 
+async function highlight(code: string, lang = 'cpp'): Promise<string> {
+  try {
+    const html = await codeToHtml(code, {
+      lang,
+      themes: { dark: 'github-dark', light: 'github-light' },
+      defaultColor: false,
+    })
+    return html.replace(
+      /<pre[^>]*>/,
+      `<pre style="background:var(--code-bg);padding:1.1rem;overflow-x:auto;font-size:0.875rem;line-height:1.6;">`
+    )
+  } catch {
+    const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    return `<pre style="background:var(--code-bg);padding:1.1rem;overflow-x:auto;font-size:0.875rem;line-height:1.6;"><code>${escaped}</code></pre>`
+  }
+}
+
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const lesson = getLessonById(id)
@@ -28,45 +44,36 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   const { prev, next } = getAdjacentLessons(id)
 
-  // Pre-render all code blocks with shiki on the server
-  const highlightedBlocks = await Promise.all(
-    lesson.sections.flatMap((section, idx) => {
-      if (section.type !== 'code') return []
-      return [
-        (async () => {
-          try {
-            const html = await codeToHtml((section as CodeSection).code, {
-              lang: (section as CodeSection).language === 'cpp' ? 'cpp' : (section as CodeSection).language,
-              themes: {
-                dark: 'github-dark',
-                light: 'github-light',
-              },
-              defaultColor: false,
-            })
-            // Inject CSS variable-based theme switching
-            const themedHtml = html
-              .replace(/<pre[^>]*>/, (match) =>
-                match.replace(
-                  /style="[^"]*"/,
-                  `style="background:var(--code-bg);padding:1.1rem;overflow-x:auto;font-size:0.875rem;line-height:1.6;"`
-                )
-              )
-            return { sectionIndex: idx, html: themedHtml }
-          } catch {
-            // Fallback: plain pre block
-            const escaped = (section as CodeSection).code
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;')
-            return {
-              sectionIndex: idx,
-              html: `<pre style="background:var(--code-bg);padding:1.1rem;overflow-x:auto;font-size:0.875rem;line-height:1.6;"><code>${escaped}</code></pre>`,
-            }
-          }
-        })(),
-      ]
-    })
-  )
+  // Pre-render highlighted HTML for code, trace, and fill-in-blank sections
+  const highlightedBlocks = (
+    await Promise.all(
+      lesson.sections.map(async (section, idx) => {
+        if (section.type === 'code') {
+          const s = section as CodeSection
+          return { sectionIndex: idx, key: 'html', html: await highlight(s.code, s.language) }
+        }
+        if (section.type === 'trace') {
+          const s = section as TraceSection
+          return { sectionIndex: idx, key: 'html', html: await highlight(s.code) }
+        }
+        if (section.type === 'fill_in_blank') {
+          const s = section as FillInBlankSection
+          const [beforeHtml, afterHtml] = await Promise.all([
+            s.codeBefore.trim() ? highlight(s.codeBefore) : Promise.resolve(''),
+            s.codeAfter.trim()  ? highlight(s.codeAfter)  : Promise.resolve(''),
+          ])
+          return { sectionIndex: idx, key: 'fill', beforeHtml, afterHtml }
+        }
+        return null
+      })
+    )
+  ).filter(Boolean) as Array<{
+    sectionIndex: number
+    key: string
+    html?: string
+    beforeHtml?: string
+    afterHtml?: string
+  }>
 
   return (
     <div style={{ display: 'flex', minHeight: 'calc(100vh - 56px)' }}>
@@ -75,7 +82,6 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       <main style={{ flex: 1, padding: '2.5rem 2rem', overflowY: 'auto', maxWidth: '100%' }}>
         <LessonContent lesson={lesson} highlightedBlocks={highlightedBlocks} />
 
-        {/* Prev / Next navigation */}
         <nav
           style={{
             display: 'flex',
@@ -90,15 +96,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             {prev && (
               <Link
                 href={`/lessons/${prev.id}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  color: 'var(--accent)',
-                  textDecoration: 'none',
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 500 }}
               >
                 ← {prev.title}
               </Link>
@@ -108,15 +106,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             {next && (
               <Link
                 href={`/lessons/${next.id}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  color: 'var(--accent)',
-                  textDecoration: 'none',
-                  fontSize: '0.9rem',
-                  fontWeight: 500,
-                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 500 }}
               >
                 {next.title} →
               </Link>

@@ -3,17 +3,23 @@
 import { useState } from 'react'
 import Quiz from './Quiz'
 import CodeBlock from './CodeBlock'
+import FillInBlank from './FillInBlank'
+import CodeTrace from './CodeTrace'
+import Callout from './Callout'
 import { markComplete, isComplete } from '@/lib/progress'
-import type { Lesson } from '@/lib/types'
+import type { Lesson, FillInBlankSection, TraceSection, CalloutSection } from '@/lib/types'
 
-interface HighlightedSection {
+interface HighlightedBlock {
   sectionIndex: number
-  html: string
+  key: string
+  html?: string
+  beforeHtml?: string
+  afterHtml?: string
 }
 
 interface Props {
   lesson: Lesson
-  highlightedBlocks: HighlightedSection[]
+  highlightedBlocks: HighlightedBlock[]
 }
 
 export default function LessonContent({ lesson, highlightedBlocks }: Props) {
@@ -24,8 +30,8 @@ export default function LessonContent({ lesson, highlightedBlocks }: Props) {
     setDone(true)
   }
 
-  function getHighlight(index: number) {
-    return highlightedBlocks.find((b) => b.sectionIndex === index)?.html ?? ''
+  function getBlock(index: number) {
+    return highlightedBlocks.find((b) => b.sectionIndex === index)
   }
 
   return (
@@ -78,14 +84,40 @@ export default function LessonContent({ lesson, highlightedBlocks }: Props) {
               language={section.language}
               title={section.title}
               runnable={section.runnable}
-              highlightedHtml={getHighlight(idx)}
+              highlightedHtml={getBlock(idx)?.html ?? ''}
             />
           )
         }
 
         if (section.type === 'quiz') {
+          return <Quiz key={idx} {...section} />
+        }
+
+        if (section.type === 'callout') {
+          return <Callout key={idx} {...(section as CalloutSection)} />
+        }
+
+        if (section.type === 'trace') {
+          const s = section as TraceSection
           return (
-            <Quiz key={idx} {...section} />
+            <CodeTrace
+              key={idx}
+              {...s}
+              highlightedHtml={getBlock(idx)?.html ?? ''}
+            />
+          )
+        }
+
+        if (section.type === 'fill_in_blank') {
+          const s = section as FillInBlankSection
+          const block = getBlock(idx)
+          return (
+            <FillInBlank
+              key={idx}
+              {...s}
+              beforeHtml={block?.beforeHtml ?? ''}
+              afterHtml={block?.afterHtml ?? ''}
+            />
           )
         }
 
