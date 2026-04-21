@@ -1,65 +1,109 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { LESSON_META } from '@/data/lessons'
+import LessonCard from '@/components/LessonCard'
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main
+      style={{
+        maxWidth: '1100px',
+        margin: '0 auto',
+        padding: '3rem 1.5rem',
+      }}
+    >
+      {/* Hero */}
+      <section style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+        <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>💹</div>
+        <h1
+          style={{
+            fontSize: 'clamp(2rem, 5vw, 3rem)',
+            fontWeight: 800,
+            color: 'var(--text-primary)',
+            margin: '0 0 1rem',
+            lineHeight: 1.15,
+          }}
+        >
+          C++ for the Financial Sector
+        </h1>
+        <p
+          style={{
+            fontSize: '1.15rem',
+            color: 'var(--text-muted)',
+            maxWidth: '600px',
+            margin: '0 auto 2rem',
+            lineHeight: 1.6,
+          }}
+        >
+          A complete hands-on tutorial — from first principles to a live trading system.
+          Run every C++ code example directly in your browser.
+        </p>
+
+        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          {['9 Lessons', 'Interactive Code Runner', 'Quizzes', 'Progress Tracking'].map((tag) => (
+            <span
+              key={tag}
+              style={{
+                background: 'var(--badge-bg)',
+                color: 'var(--accent)',
+                border: '1px solid var(--accent)',
+                borderRadius: '20px',
+                padding: '4px 14px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {tag}
+            </span>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Lesson grid */}
+      <section>
+        <h2
+          style={{
+            fontSize: '1.25rem',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            marginBottom: '1.25rem',
+            paddingBottom: '0.5rem',
+            borderBottom: '1px solid var(--border)',
+          }}
+        >
+          Course Curriculum
+        </h2>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gap: '1rem',
+          }}
+        >
+          {LESSON_META.map((lesson, idx) => (
+            <LessonCard key={lesson.id} lesson={lesson} index={idx} />
+          ))}
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      {/* Start CTA */}
+      <section style={{ textAlign: 'center', marginTop: '3rem' }}>
+        <Link
+          href={`/lessons/${LESSON_META[0].id}`}
+          style={{
+            display: 'inline-block',
+            background: 'var(--accent)',
+            color: '#fff',
+            textDecoration: 'none',
+            borderRadius: '10px',
+            padding: '12px 32px',
+            fontSize: '1rem',
+            fontWeight: 700,
+          }}
+        >
+          Start Learning →
+        </Link>
+      </section>
+    </main>
+  )
 }
