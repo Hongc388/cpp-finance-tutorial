@@ -13,6 +13,7 @@ import lesson5  from './lesson-5'
 import lesson6  from './lesson-6'
 import lesson7  from './lesson-7'
 import lesson8  from './lesson-8'
+import lesson9  from './lesson-9'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TO ADD A NEW LESSON:
@@ -35,6 +36,7 @@ export const ALL_LESSONS: Lesson[] = [
   lesson6,   // Performance & HFT
   lesson7,   // Full Trading System
   lesson8,   // Final Project
+  lesson9,   // Smart Pointers & Memory Management
 ]
 
 export const LESSON_META: LessonMeta[] = ALL_LESSONS.map(
